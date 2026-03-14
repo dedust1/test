@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithmic Art Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: #0f0f1e;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .canvas-wrapper {
+            background: #1a1a2e;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #00d4ff;
+            box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            background: #000;
+            border-radius: 5px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            color: #00d4ff;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        select, input[type="range"], input[type="number"], input[type="color"] {
+            padding: 10px;
+            background: #1a1a2e;
+            border: 1px solid #00d4ff;
+            color: #fff;
+            border-radius: 5px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        input[type="range"] {
+            cursor: pointer;
+            height: 6px;
+            padding: 0;
+        }
+
+        select:hover, input[type="range"]:hover, input[type="number"]:hover, input[type="color"]:hover {
+            border-color: #00f7ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        select:focus, input[type="range"]:focus, input[type="number"]:focus, input[type="color"]:focus {
+            outline: none;
+            border-color: #00f7ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .info {
+            background: #1a1a2e;
+            border-left: 4px solid #00d4ff;
+            padding: 15px;
+            border-radius: 5px;
+            color: #aaa;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .value-display {
+            color: #00d4ff;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Algorithmic Art Generator</h1>
+
+        <div class="canvas-wrapper">
+            <canvas id="artCanvas" width="800" height="600"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="algorithm">Algorithm</label>
+                <select id="algorithm">
+                    <option value="mandelbrot">Mandelbrot Set</option>
+                    <option value="julia">Julia Set</option>
+                    <option value="perlin-noise">Perlin Noise</option>
+                    <option value="spiral">Spiral Waves</option>
+                    <option value="cellular">Cellular Automata</option>
+                    <option value="voronoi">Voronoi Diagram</option>
+                    <option value="fractal-tree">Fractal Tree</option>
+                    <option value="particle-flow">Particle Flow</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="colorMode">Color Mode</label>
+                <select id="colorMode">
+                    <option value="rainbow">Rainbow</option>
+                    <option value="fire">Fire</option>
+                    <option value="ocean">Ocean</option>
+                    <option value="night">Night</option>
+                    <option value="sunset">Sunset</option>
+                    <option value="monochrome">Monochrome</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="speed">Speed: <span class="value-display" id="speedValue">50</span></label>
+                <input type="range" id="speed" min="1" max="100" value="50">
+            </div>
+
+            <div class="control-group">
+                <label for="complexity">Complexity: <span class="value-display" id="complexityValue">50</span></label>
+                <input type="range" id="complexity" min="1" max="100" value="50">
+            </div>
+
+            <div class="control-group">
+                <label for="baseColor">Base Color</label>
+                <input type="color" id="baseColor" value="#00d4ff">
+            </div>
+
+            <div class="control-group">
+                <label for="scale">Scale: <span class="value-display" id="scaleValue">1</span></label>
+                <input type="range" id="scale" min="0.1" max="3" step="0.1" value="1">
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button onclick="generateArt()">Generate Art</button>
+            <button onclick="toggleAnimation()">Start Animation</button>
+            <button onclick="downloadArt()">Download</button>
+            <button onclick="randomizeSettings()">Randomize</button>
+        </div>
+
+        <div class="info">
+            <strong>💡 Instructions:</strong> Select an algorithm, adjust parameters, and click "Generate Art" or start the animation.
+            Each algorithm creates unique patterns using mathematical formulas and procedural generation techniques.
+        </div>
+    </div>
+
+    <script src="art-generator.js"></script>
+</body>
+</html>
